@@ -2,6 +2,11 @@ import os
 import random
 import pygame
 import math
+import sys
+
+def resource_path(*parts):
+    base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_path, *parts)
 
 pygame.init()
 try:
@@ -29,11 +34,11 @@ win_w, win_h = get_windowed_init_size()
 screen = pygame.display.set_mode((win_w, win_h), pygame.RESIZABLE)
 pygame.display.set_caption("NTG")
 
-icon = pygame.image.load('assets/icon.png')
+icon = pygame.image.load(resource_path('assets','icon.png'))
 pygame.display.set_icon(icon)
 
 clock = pygame.time.Clock()
-player = pygame.image.load('assets/sprite_list.png').convert_alpha()
+player = pygame.image.load(resource_path('assets','sprite_list.png')).convert_alpha()
 frame_size = 32
 
 scale_factor = 4
@@ -54,7 +59,7 @@ hitbox_h = base_char_h * scale_factor
 def load_sound(filename, volume=0.6):
     if not audio_ok:
         return None
-    path = os.path.join("sounds", filename)
+    path = resource_path("sounds", filename)
     if not os.path.exists(path):
         return None
     snd = pygame.mixer.Sound(path)
@@ -101,27 +106,25 @@ death_duration = 0.42
 paused = False
 menu_open = False
 
-# Анимация выхода и закрывания двери
 exit_anim_active = False
-exit_phase = "none"  # "shake" -> "closing" -> "done"
+exit_phase = "none"
 exit_phase_timer = 0.0
 exit_phase_duration = 0.0
 shake_offset_x = 0
 shake_offset_y = 0
 shake_magnitude = 6.0
 
-# Цвета UI
+
 COLOR_YELLOW = (252, 249, 101)  # #fcf965
 COLOR_MAROON = (109, 17, 2)     # #6d1102
 COLOR_SHADOW = (44, 7, 1)       # #2c0701
 COLOR_PANEL_BG = (247, 178, 56)
 COLOR_PANEL_BORDER = (168, 112, 22)
 
-# Кастомный курсор: задаём желаемую высоту на холсте 1920x1080 (подкручивай cursor_target_h)
 cursor_target_h = 28
 cursor_img = None
 cursor_hotspot = (0, 0)
-cursor_path = os.path.join("assets", "cursor.png")
+cursor_path = resource_path("assets", "cursor.png")
 if os.path.exists(cursor_path):
     raw_cursor = pygame.image.load(cursor_path).convert_alpha()
     src_w, src_h = raw_cursor.get_size()
@@ -139,7 +142,7 @@ cursor_visible = True
 
 
 def load_button_sprite(filename, target_size):
-    path = os.path.join("assets", filename)
+    path = resource_path("assets", filename)
     if not os.path.exists(path):
         return None
     raw = pygame.image.load(path).convert_alpha()
@@ -149,7 +152,7 @@ def load_button_sprite(filename, target_size):
 
 
 def load_door_stage_sprite(filename):
-    path = os.path.join("assets", filename)
+    path = resource_path("assets", filename)
     if not os.path.exists(path):
         return None
     raw = pygame.image.load(path).convert_alpha()
@@ -203,7 +206,7 @@ if jump_idx < max_cols * max_rows:
     raw_jump = player.subsurface(rect).copy()
     jump_frame = pygame.transform.scale(raw_jump, (sprite_w, sprite_h))
 
-raw_block = pygame.image.load("assets/block.png").convert_alpha()
+raw_block = pygame.image.load(resource_path("assets","block.png")).convert_alpha()
 block_img = pygame.transform.scale(raw_block, (tile_w, tile_h))
 
 vy = 0.0
@@ -211,10 +214,10 @@ gravity = 3000.0
 jump_speed = -700.0
 on_ground = True
 
-raw_door = pygame.image.load("assets/door.png").convert_alpha()
+raw_door = pygame.image.load(resource_path("assets","door.png")).convert_alpha()
 door_img = pygame.transform.scale(raw_door, (door_w, door_h))
 
-raw_exit_door = pygame.image.load("assets/exit_door.png").convert_alpha()
+raw_exit_door = pygame.image.load(resource_path("assets","exit_door.png")).convert_alpha()
 exit_door_img = pygame.transform.scale(raw_exit_door, (door_w, door_h))
 
 door_close_frames = [
@@ -469,14 +472,12 @@ def update_ui_rects():
     global top_menu_btn_rect, top_restart_btn_rect
     global menu_panel_rect, menu_exit_btn_rect, menu_restart_btn_rect, menu_resume_btn_rect
 
-    # Одинаковый зазор сверху и снизу внутри верхней полосы
     v_pad = (top_bar_h - top_btn_size) // 2
     gap = 20
 
     top_menu_btn_rect = pygame.Rect(v_pad, v_pad, top_btn_size, top_btn_size)
     top_restart_btn_rect = pygame.Rect(v_pad + top_btn_size + gap, v_pad, top_btn_size, top_btn_size)
 
-    # Уменьшенные кнопки меню по центру экрана: Выход -> Рестарт -> Продолжить
     panel_pad_x = 18
     panel_pad_y = 16
     panel_gap = 16
@@ -820,7 +821,6 @@ while running:
                         vy = 0.0
                     hy = float(hitbox.y)
 
-            # Активация невидимых триггеров 'T': звук ловушки играет один раз на группу ловушек
             triggered_now = False
             for tz in trigger_zones:
                 if not tz["triggered"] and hitbox.colliderect(tz["rect"]):
